@@ -1,12 +1,13 @@
-# GhubHack 2.1.0
+# GhubHack 2.2.0
 
 Android hardware companion built with Kotlin and Jetpack Compose.
 
 ## What's included
 
-- Refreshed dark dashboard with clearer status hierarchy and compact capability indicators.
+- Refreshed dark dashboard with clearer status hierarchy, compact capability indicators and four-tab bottom navigation.
+- Tool catalog, recent NFC/BLE activity view and app information/settings screen.
 - BLE scan with Android runtime permissions, 12-second timeout, stop control, device count and local search filter.
-- NFC reader mode while the app is open, with recent NDEF reads shown in a history section.
+- NFC reader mode while the app is open, with recent NDEF reads shown in a history section (session-only).
 - Network diagnostics showing active transport and Android's validated-internet status, with a refresh action.
 - Infrared hardware detection through Android ConsumerIrManager.
 - Compatibility guidance for TVs, air conditioners, electric scooters and interactive classroom boards.
