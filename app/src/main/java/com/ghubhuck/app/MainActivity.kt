@@ -248,12 +248,36 @@ private fun GhubHome(
     irAvailable: Boolean
 ) {
     var query by remember { mutableStateOf("") }
+    var selectedTab by remember { mutableIntStateOf(0) }
     val filteredDevices = devices.filter { it.contains(query, ignoreCase = true) }
+    val navItems = listOf("Главная", "Инструменты", "История", "Настройки")
+    val navIcons = listOf(Icons.Default.Home, Icons.Default.Apps, Icons.Default.History, Icons.Default.Settings)
 
-    Surface(modifier = Modifier.fillMaxSize(), color = Ink) {
+    Scaffold(
+        containerColor = Ink,
+        bottomBar = {
+            NavigationBar(containerColor = Panel, contentColor = AccentSoft) {
+                navItems.forEachIndexed { index, label ->
+                    NavigationBarItem(
+                        selected = selectedTab == index,
+                        onClick = { selectedTab = index },
+                        icon = { Icon(navIcons[index], contentDescription = label) },
+                        label = { Text(label) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = AccentSoft,
+                            selectedTextColor = AccentSoft,
+                            indicatorColor = Accent.copy(alpha = 0.18f),
+                            unselectedIconColor = Muted,
+                            unselectedTextColor = Muted
+                        )
+                    )
+                }
+            }
+        }
+    ) { innerPadding ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 28.dp),
+            modifier = Modifier.fillMaxSize().padding(innerPadding),
+            contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             item {
@@ -261,150 +285,94 @@ private fun GhubHome(
                     Box(
                         modifier = Modifier.size(48.dp).background(Accent.copy(alpha = 0.16f), RoundedCornerShape(16.dp)),
                         contentAlignment = Alignment.Center
-                    ) {
-                        Icon(Icons.Default.Hub, null, tint = AccentSoft, modifier = Modifier.size(28.dp))
-                    }
+                    ) { Icon(Icons.Default.Hub, null, tint = AccentSoft, modifier = Modifier.size(28.dp)) }
                     Spacer(Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text("GhubHack", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Color.White)
-                        Text("HARDWARE COMPANION  •  2.1", color = Muted, style = MaterialTheme.typography.labelSmall)
+                        Text("HARDWARE COMPANION  •  2.2", color = Muted, style = MaterialTheme.typography.labelSmall)
                     }
-                    Box(
-                        modifier = Modifier.background(Good.copy(alpha = 0.12f), CircleShape).padding(horizontal = 10.dp, vertical = 6.dp)
-                    ) {
+                    Box(modifier = Modifier.background(Good.copy(alpha = 0.12f), CircleShape).padding(horizontal = 10.dp, vertical = 6.dp)) {
                         Text("LOCAL", color = Good, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                     }
                 }
             }
 
-            item {
-                Card(
-                    shape = RoundedCornerShape(24.dp),
-                    colors = CardDefaults.cardColors(containerColor = PanelRaised),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("ПАНЕЛЬ УСТРОЙСТВА", color = AccentSoft, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                        Text("Всё важное —\\nв одном месте.", color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                        Text("Проверяй доступные возможности телефона и запускай безопасную диагностику.", color = Muted, style = MaterialTheme.typography.bodyMedium)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            MetricPill("BLE", if (scanning) "Поиск" else "Готов")
-                            MetricPill("NFC", if (nfcAvailable) "Есть" else "Нет")
-                            MetricPill("IR", if (irAvailable) "Есть" else "Нет")
+            when (selectedTab) {
+                0 -> {
+                    item {
+                        Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = PanelRaised), modifier = Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Text("ПАНЕЛЬ УСТРОЙСТВА", color = AccentSoft, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                                Text("Всё важное —\\nв одном месте.", color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                                Text("Быстрый обзор компонентов телефона и безопасной диагностики.", color = Muted, style = MaterialTheme.typography.bodyMedium)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    MetricPill("BLE", if (scanning) "Поиск" else "Готов")
+                                    MetricPill("NFC", if (nfcAvailable) "Есть" else "Нет")
+                                    MetricPill("IR", if (irAvailable) "Есть" else "Нет")
+                                }
+                            }
                         }
                     }
-                }
-            }
-
-            item { SectionHeading("МОНИТОРИНГ", "Состояние компонентов") }
-            item {
-                StatusCard(
-                    title = "Bluetooth Low Energy",
-                    subtitle = bleStatus,
-                    icon = Icons.Default.Bluetooth,
-                    state = if (scanning) "АКТИВНО" else "BLE",
-                    actionLabel = if (scanning) "Остановить" else "Сканировать",
-                    onAction = if (scanning) onStopScan else onScan,
-                    highlighted = scanning
-                )
-            }
-            item {
-                StatusCard(
-                    title = "NFC-ридер",
-                    subtitle = if (nfcAvailable) nfcStatus else "На этом телефоне нет NFC-модуля",
-                    icon = Icons.Default.Nfc,
-                    state = if (nfcAvailable) "ГОТОВ" else "НЕТ NFC"
-                )
-            }
-            item {
-                StatusCard(
-                    title = "Диагностика сети",
-                    subtitle = networkStatus,
-                    icon = Icons.Default.Router,
-                    state = "СЕТЬ",
-                    actionLabel = "Обновить",
-                    onAction = onNetwork
-                )
-            }
-            item {
-                StatusCard(
-                    title = "Инфракрасный порт",
-                    subtitle = if (irAvailable) "ИК-передатчик обнаружен; нужны проверенные коды устройства" else "ИК-передатчик не обнаружен",
-                    icon = Icons.Default.Tv,
-                    state = if (irAvailable) "ОБНАРУЖЕН" else "НЕТ IR"
-                )
-            }
-
-            item { SectionHeading("ОБНАРУЖЕНИЕ", "Результаты сканирования") }
-            item {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    placeholder = { Text("Найти BLE-устройство…", color = Muted) },
-                    leadingIcon = { Icon(Icons.Default.Search, null, tint = Muted) },
-                    shape = RoundedCornerShape(16.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Accent,
-                        unfocusedBorderColor = Border,
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White,
-                        cursorColor = Accent
-                    )
-                )
-            }
-            item {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("BLE-устройства", color = Color.White, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    Text("${filteredDevices.size} найдено", color = Muted, style = MaterialTheme.typography.labelSmall)
-                }
-            }
-            if (filteredDevices.isEmpty()) {
-                item {
-                    EmptyState(
-                        title = if (devices.isEmpty()) "Пока ничего не найдено" else "Совпадений нет",
-                        subtitle = if (devices.isEmpty()) "Запусти сканирование, чтобы увидеть BLE-рекламу поблизости." else "Измени поисковый запрос."
-                    )
-                }
-            } else {
-                items(filteredDevices) { device ->
-                    Text(
-                        device,
-                        color = Color.White,
-                        modifier = Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(14.dp)).padding(14.dp),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-            }
-
-            item { SectionHeading("ИСТОРИЯ NFC", "Последние считанные метки") }
-            item {
-                if (tags.isEmpty()) {
-                    EmptyState("Ожидание NFC-метки", "Поднеси совместимую метку к телефону, пока приложение открыто.")
-                } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        tags.take(5).forEachIndexed { index, tag ->
-                            Text(
-                                text = "${index + 1}. $tag",
-                                color = Muted,
-                                modifier = Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(12.dp)).padding(12.dp),
-                                style = MaterialTheme.typography.bodySmall
-                            )
+                    item { SectionHeading("МОНИТОРИНГ", "Состояние компонентов") }
+                    item {
+                        StatusCard("Bluetooth Low Energy", bleStatus, Icons.Default.Bluetooth, if (scanning) "АКТИВНО" else "BLE",
+                            if (scanning) "Остановить" else "Сканировать", if (scanning) onStopScan else onScan, scanning)
+                    }
+                    item { StatusCard("NFC-ридер", if (nfcAvailable) nfcStatus else "На этом телефоне нет NFC-модуля", Icons.Default.Nfc, if (nfcAvailable) "ГОТОВ" else "НЕТ NFC") }
+                    item { StatusCard("Диагностика сети", networkStatus, Icons.Default.Router, "СЕТЬ", "Обновить", onNetwork) }
+                    item { StatusCard("Инфракрасный порт", if (irAvailable) "ИК-передатчик обнаружен; нужны проверенные коды устройства" else "ИК-передатчик не обнаружен", Icons.Default.Tv, if (irAvailable) "ЕСТЬ IR" else "НЕТ IR") }
+                    item { SectionHeading("BLE-УСТРОЙСТВА", "Результаты последнего сканирования") }
+                    item {
+                        OutlinedTextField(
+                            value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
+                            singleLine = true, placeholder = { Text("Поиск по устройствам…", color = Muted) },
+                            leadingIcon = { Icon(Icons.Default.Search, null, tint = Muted) },
+                            shape = RoundedCornerShape(16.dp),
+                            colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Accent, unfocusedBorderColor = Border,
+                                focusedTextColor = Color.White, unfocusedTextColor = Color.White, cursorColor = Accent)
+                        )
+                    }
+                    item {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("Найденные устройства", color = Color.White, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                            Text("${filteredDevices.size}", color = Muted, style = MaterialTheme.typography.labelSmall)
                         }
                     }
+                    if (filteredDevices.isEmpty()) item { EmptyState("Пока ничего не найдено", "Запусти BLE-сканирование или измени поисковый запрос.") }
+                    else items(filteredDevices) { device ->
+                        Text(device, color = Color.White, modifier = Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(14.dp)).padding(14.dp), style = MaterialTheme.typography.bodySmall)
+                    }
                 }
-            }
-
-            item { SectionHeading("СОВМЕСТИМОСТЬ", "Что потребуется для управления") }
-            item {
-                InfoCard(Icons.Default.AcUnit, "Телевизоры и кондиционеры", "Нужны ИК-передатчик и проверенные коды конкретной модели.")
-            }
-            item {
-                InfoCard(Icons.Default.ElectricScooter, "Электросамокаты", "Подключение возможно только через поддерживаемый производителем протокол и с разрешения владельца.")
-            }
-            item {
-                InfoCard(Icons.Default.Devices, "Интерактивные панели", "Нужен официальный интерфейс производителя и разрешение администратора сети.")
+                1 -> {
+                    item { SectionHeading("КАТАЛОГ", "Инструменты диагностики GhubHack") }
+                    item { StatusCard("BLE Scanner", "Поиск доступных BLE-рекламных устройств поблизости.", Icons.Default.Bluetooth, "ДИАГНОСТИКА", if (scanning) "Остановить" else "Запустить", if (scanning) onStopScan else onScan, scanning) }
+                    item { StatusCard("NFC Reader", if (nfcAvailable) "Чтение NDEF-меток в режиме только чтение." else "Оборудование NFC не обнаружено.", Icons.Default.Nfc, if (nfcAvailable) "ДОСТУПЕН" else "НЕДОСТУПЕН") }
+                    item { StatusCard("Network Check", networkStatus, Icons.Default.Router, "СЕТЬ", "Проверить", onNetwork) }
+                    item { StatusCard("IR Hardware", if (irAvailable) "ИК-передатчик присутствует. Приложение пока только определяет оборудование." else "Телефон не сообщает о наличии ИК-передатчика.", Icons.Default.Tv, if (irAvailable) "ОБНАРУЖЕН" else "НЕ НАЙДЕН") }
+                    item { InfoCard(Icons.Default.Shield, "Безопасный режим", "Инструменты показывают информацию об устройствах и не отправляют команды без подтверждённой поддержки.") }
+                }
+                2 -> {
+                    item { SectionHeading("ИСТОРИЯ", "Недавние результаты на этом экране") }
+                    item { Text("NFC • последние метки", color = Color.White, fontWeight = FontWeight.SemiBold) }
+                    if (tags.isEmpty()) item { EmptyState("История пока пуста", "Поднеси совместимую NFC-метку к телефону при открытом приложении.") }
+                    else items(tags.take(20)) { tag ->
+                        Text(tag, color = Color.White, modifier = Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(14.dp)).padding(14.dp), style = MaterialTheme.typography.bodySmall)
+                    }
+                    item { Text("BLE • последнее сканирование", color = Color.White, fontWeight = FontWeight.SemiBold) }
+                    if (devices.isEmpty()) item { EmptyState("Нет BLE-результатов", "Запусти сканирование во вкладке «Инструменты».") }
+                    else items(devices.take(20)) { device ->
+                        Text(device, color = Muted, modifier = Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(14.dp)).padding(12.dp), style = MaterialTheme.typography.bodySmall)
+                    }
+                    item { Text("История хранится только пока приложение открыто.", color = Muted, style = MaterialTheme.typography.labelSmall) }
+                }
+                else -> {
+                    item { SectionHeading("НАСТРОЙКИ", "Информация о приложении") }
+                    item { InfoCard(Icons.Default.Palette, "Оформление", "Тёмная тема с фиолетовыми акцентами. Дополнительный выбор тем появится в следующем обновлении.") }
+                    item { InfoCard(Icons.Default.Language, "Язык", "Текущий язык интерфейса — русский.") }
+                    item { InfoCard(Icons.Default.Security, "Конфиденциальность", "Сканирование выполняется на телефоне. История не отправляется на сервер.") }
+                    item { InfoCard(Icons.Default.Info, "О приложении", "GhubHack 2.2 • Hardware Companion • Android 8.0+") }
+                    item { InfoCard(Icons.Default.TipsAndUpdates, "Разрешения", "Bluetooth запрашивается при запуске сканера. NFC работает, пока приложение открыто.") }
+                }
             }
 
             item {
@@ -413,8 +381,6 @@ private fun GhubHome(
                     Spacer(Modifier.width(8.dp))
                     Text("Локальная диагностика • без root • без скрытого управления", color = Muted, style = MaterialTheme.typography.labelSmall)
                 }
-                Spacer(Modifier.height(6.dp))
-                Text("GhubHack 2.1 • Возможности зависят от оборудования телефона", color = Muted, style = MaterialTheme.typography.labelSmall)
             }
         }
     }
