@@ -285,8 +285,7 @@ private fun GhubHome(
                 ) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text("ПАНЕЛЬ УСТРОЙСТВА", color = AccentSoft, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                        Text("Всё важное —
-в одном месте.", color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                        Text("Всё важное —\\nв одном месте.", color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                         Text("Проверяй доступные возможности телефона и запускай безопасную диагностику.", color = Muted, style = MaterialTheme.typography.bodyMedium)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             MetricPill("BLE", if (scanning) "Поиск" else "Готов")
